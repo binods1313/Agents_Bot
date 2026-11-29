@@ -1,29 +1,19 @@
-# OpenMausBot agent notes
+﻿# AGENTS.md â€” Unified Agent Platform Guidelines
 
-Before claiming a server or conversation change works, follow
-[`docs/verification/README.md`](docs/verification/README.md). Always launch an
-isolated fixture; never verify mutations against the user's live app or data.
+## Core Architecture (Single Source of Truth)
+- **Foundation:** Built on OpenMausBot (`E:\Agents_Bot\app`). Do NOT merge git histories or run multiple backend servers.
+- **Process Model:** Keep the two-process architecture:
+  1. Harness Server (`server/`): Node/TypeScript HTTP + SSE server on `127.0.0.1:8799` owning all agent child processes, permissions, and NDJSON event logs.
+  2. Desktop/Web Client (`src/` + `electron/`): React 19 + Vite + Tailwind UI on `127.0.0.1:5199` with zero client-side transports (all state folded from the single SSE stream).
+- **Driver SPI (`server/contracts.ts` & `server/drivers/`):** Every new LLM CLI or sandbox engine must implement the canonical driver contract and degrade gracefully to `"unavailable"` if its binary/key is missing.
 
-UI changes follow [`DESIGN.md`](DESIGN.md).
+## Platform & Legal Rules
+- **Windows 11 Compatibility:** Use cross-platform path handling (`path.join`), Windows-safe process spawning (`child_process`), and ensure `pnpm package:win` builds cleanly.
+- **Voice & Computer Control:** Preserve OpenMausBot's bundled Cua driver for Windows local desktop control and Fish Audio / ElevenLabs / Grok TTS/STT integrations.
+- **License Compliance:** Preserve all Apache-2.0 and MIT `LICENSE` and `NOTICE` files from upstream repos. Do NOT copy LimeZu pixel-art assets from `references/munder-difflin` without attribution.
 
-## Comments
-
-Write a comment only for what the code cannot say:
-
-- a license or attribution notice;
-- a fact forced by something outside this code (a vendor, CLI, OS, browser,
-  Electron or protocol behaviour), with its version when it has one;
-- the doc comment of a public contract: the wire types in `shared/`, the
-  driver interface, the preload bridge, `config.json` fields people edit;
-- a link to an upstream issue;
-- a security invariant or a known open risk.
-
-Do not narrate what the next line does, restate a name, record history ("used
-to", "no longer", PR or issue numbers, plan or slice names: git has it), point
-at other files, draw banners or leave commented-out code. When our own code
-needs a paragraph to explain a surprise, change the code instead: a better
-name, a type, an extracted function, one shared helper. A rule ("never X",
-"must match Y") belongs in a type, a test or a lint rule. Never suppress a lint
-rule that guards correctness; fix the code.
-
-More specific `AGENTS.md` files override this note within their directories.
+## Verification Gate
+Before finishing any phase or task, run and pass:
+- `pnpm typecheck`
+- `pnpm test`
+- `pnpm build`

@@ -268,7 +268,7 @@ import {
   sendFingerprint,
   SendSequencer,
 } from "./send-idempotency.ts";
-import { EventBus } from "./harness/bus.ts"; import { publicReplyEvent } from "./harness/public-reply.ts";
+import { EventBus } from "./harness/bus.ts"; import { publicReplyEvent } from "./harness/public-reply.ts"; import { Guardrails } from "./harness/guardrails.ts"; import { setHiveCommitTrigger } from "./harness/hive-trigger.ts";
 import { ENGINE_LIST_REUSE_MS, engineMemory, enginesByUse, probeGate, ProviderRegistry } from "./harness/registry.ts"; import { afterFirstEngineRead, holdUntilFirstEngineRead } from "./first-engine-read.ts"; import { HANDOFF_BROWSER_NOTE, HANDOFF_BROWSER_ONLY, handoffSurface, StoppedHandoffs, stoppedHandoffResult } from "./host/handoff-browser.ts";
 import { ManagedDesktopProviders } from "./managed-desktop.ts";
 import { mainThread, mainThreadToKeep, wasOldestThread } from "./main-thread.ts"; import { createThreadSaveLines, createThreadScope, reachThreads, scopedMemoryUpdate, threadNotesPrompt } from "./thread-notes.ts";
@@ -1486,6 +1486,14 @@ const savedSteps = createSavedSteps({ enabled: () => savedStepsEnabled(cfg), bot
 const quickFallback = new QuickModelFallback({ file: join(DATA_DIR, "refused-quick-models.json"), publish: (event) => { if (!savedSteps.dispatch.take(event)) bus.publish(event); }, stopped: (threadId) => directRequestOwners.get(threadId)?.stopped === true });
 const bus = new EventBus(undefined, (event) => quickFallback.take(event) || savedSteps.dispatch.take(event));
 bus.attach(registry.instances()); bus.subscribe((event) => savedSteps.observe(event));
+// Phase 2 guardrails: breaker + token caps on the event stream, hive auto-commit
+// queue over the data dir (fires only when markHiveChanged() is called).
+const guardrails = new Guardrails({ log: (line) => console.warn(`[guardrails] ${line}`) });
+guardrails.attach(bus);
+guardrails.connectHive(DATA_DIR);
+// Memory writers (workspace.ts / memory-store.ts) call hiveCommitTriggered()
+// after a successful mutation; route that into the debounced hive queue.
+setHiveCommitTrigger(() => guardrails.markHiveChanged());
 let companyRuntimeReady!: () => void;
 const companyRuntimeStarted = new Promise<void>(resolve => { companyRuntimeReady = resolve; });
 const managedPolicy = new ManagedDesktopPolicy({ onChange: () => {

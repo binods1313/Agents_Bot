@@ -3,6 +3,7 @@ import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, open
 import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
+import { hiveCommitTriggered } from "./harness/hive-trigger.ts";
 import { alwaysCore, isExpired, isMemoryDate, parseMemoryEntries, untilMark, withoutExpired, withoutSuperseded, type MemoryEntryLine } from "./memory-entries.ts";
 import { parseTopicHeader, readTopicHead, renderTopicIndex } from "./memory-topics.ts";
 import { indexMemoryFile, indexedMemoryFiles, recallMemory, removeMemoryFile, type MemoryHit, type SearchMode } from "./message-db.ts";
@@ -201,6 +202,7 @@ export function writeMemoryFile(botId: string, text: string): void {
   // Atomic: the bot's own file tools and the next prompt read this file from other processes.
   // Redacted where every server-side write funnels: memory re-enters every prompt and travels in backups.
   writeFileAtomic(join(workspaceDir(botId), "MEMORY.md"), redactSecretsInText(text), { mode: 0o600 });
+  hiveCommitTriggered();
   indexWrittenMemoryFile(botId, "MEMORY.md");
 }
 
@@ -485,6 +487,7 @@ export function appendMemoryLog(botId: string, text: string, opts: MemoryUpdateO
   } catch {
   }
   writeFileAtomic(path, `${current}${current && !current.endsWith("\n") ? "\n" : ""}${line}\n`, { mode: 0o600 });
+  hiveCommitTriggered();
   indexWrittenMemoryFile(botId, relativePath);
   return { ok: true, file: relativePath, line };
 }
@@ -494,6 +497,7 @@ export function writeMemoryLog(botId: string, name: string, text: string): void 
   const dir = join(ensureWorkspace(botId), "memory", MEMORY_LOG_DIR);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   writeFileAtomic(join(dir, name), redactSecretsInText(text), { mode: 0o600 });
+  hiveCommitTriggered();
   indexWrittenMemoryFile(botId, `memory/${MEMORY_LOG_DIR}/${name}`);
 }
 
@@ -546,6 +550,7 @@ export function writeMemoryTopic(botId: string, name: string, text: string): voi
   if (!isMemoryTopicName(name)) throw new Error("invalid topic name");
   ensureWorkspace(botId);
   writeFileAtomic(join(workspaceDir(botId), "memory", name), redactSecretsInText(text), { mode: 0o600 });
+  hiveCommitTriggered();
   indexWrittenMemoryFile(botId, `memory/${name}`);
 }
 

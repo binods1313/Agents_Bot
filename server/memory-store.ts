@@ -4,6 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSy
 import { dirname, join, sep } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
+import { hiveCommitTriggered } from "./harness/hive-trigger.ts";
 import { redactSecretsInText } from "./redact.ts";
 import {
   MEMORY_FILE_MAX_BYTES,
@@ -262,6 +263,7 @@ export function writeMemoryDoc(
     );
   }
   writeFileAtomic(absolute, after, { mode: 0o600 });
+  hiveCommitTriggered();
   return { path, before: current.exists ? current.text : null, after, hash: hashMemoryText(after) };
 }
 
