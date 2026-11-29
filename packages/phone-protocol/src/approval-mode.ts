@@ -2,7 +2,7 @@
  * permission mode, passed through: OpenMausBot never decides a permission
  * itself (Full access aside, which answers residual prompts because that is
  * what the person granted). The order is the order the selector shows. */
-export const APPROVAL_MODES = ["ask", "edits", "auto", "full", "custom"] as const;
+export const APPROVAL_MODES = ["ask", "plan", "edits", "auto", "full", "custom"] as const;
 
 export type ApprovalMode = (typeof APPROVAL_MODES)[number];
 
@@ -45,7 +45,7 @@ export function hasNativeAutoReview(driverKind: string | undefined): boolean {
   return ["codex", "claudeAgent", "cursorAgent", "grokAgent", "qwenAgent", "deepseekAgent"].includes(driverKind ?? "");
 }
 
-const APPROVAL_RANK: Record<ApprovalMode, number> = { ask: 0, edits: 1, auto: 2, full: 3, custom: 4 };
+const APPROVAL_RANK: Record<ApprovalMode, number> = { ask: 0, plan: 1, edits: 2, auto: 3, full: 4, custom: 5 };
 
 export interface ApprovalFields {
   approvalMode?: ApprovalMode;
@@ -67,6 +67,16 @@ export function approvalModeWidens(from: ApprovalMode, to: ApprovalMode): boolea
 
 export function isApprovalMode(value: unknown): value is ApprovalMode {
   return typeof value === "string" && (APPROVAL_MODES as readonly string[]).includes(value);
+}
+
+/** A persisted or user-supplied approval mode that is not one of the known values. */
+export class UnknownApprovalMode extends Error {}
+
+/** The mode, or the default for undefined. Throws UnknownApprovalMode for anything else. */
+export function validateApprovalMode(value: unknown): ApprovalMode {
+  if (value === undefined) return DEFAULT_APPROVAL_MODE;
+  if (isApprovalMode(value)) return value;
+  throw new UnknownApprovalMode(`approval mode must be one of: ${APPROVAL_MODES.join(", ")}`);
 }
 
 /** The level a bot or conversation runs at until a person picks one: Full

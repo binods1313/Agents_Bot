@@ -18,6 +18,7 @@ const forBot = <S extends z.ZodRawShape>(shape: S) => withoutKeys(
 
 const APPROVAL: Record<Exclude<ApprovalMode, "custom">, { label: string; effect: (name: string) => string }> = {
   ask: { label: "Ask for approval", effect: (name) => `Make ${name} ask you before each command or file change` },
+  plan: { label: "Plan", effect: (name) => `Let ${name} read and plan without changing anything` },
   edits: { label: "Auto-accept edits", effect: (name) => `Let ${name} edit files without asking; other actions still ask you` },
   auto: { label: "Approve for me", effect: (name) => `Let ${name}'s engine approve routine actions and ask you about the rest` },
   full: { label: "Full access", effect: (name) => `Let ${name} act without asking` },
@@ -197,7 +198,7 @@ export function botEntries(deps: Pick<RegistryDeps, "bots" | "engines" | "patchB
     perBot({
       id: "bots.approvalModes", label: "Approval mode", help: "What one or more bots may do without asking you, on every one of their conversations.", where: "bot-settings",
       synonyms: ["permissions", "full access", "approve", "ask", "approval", "autonomy", "approve for me", "auto-accept edits"],
-      value: forBot({ mode: z.enum(["ask", "edits", "auto", "full"]) }),
+      value: forBot({ mode: z.enum(["ask", "plan", "edits", "auto", "full"]) }),
       allowed: `{${BOT_TARGET},"mode"} with mode ask (Ask for approval), edits (Auto-accept edits), auto (Approve for me) or full (Full access). Custom is chosen only in the desktop app`,
       read: everyBot((one) => approvalName(approvalModeFor(one))),
       effect: (one, { mode }) => {

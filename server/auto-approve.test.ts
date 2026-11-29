@@ -4,6 +4,7 @@ import englishCatalog from "../src/locales/en.json" with { type: "json" };
 
 import {
   HELD_NOTE,
+  PLAN_DENY_MESSAGE,
   approvalHeldNote,
   approvalHeldReason,
   approvalModeForOrigin,
@@ -77,6 +78,20 @@ describe("autoVerdict", () => {
       expect(autoVerdict("ask", summary)).toEqual({ approve: null, source: "no-grant" });
       expect(autoVerdict("edits", summary)).toEqual({ approve: null, source: "no-grant" });
     }
+  });
+
+  it("denies every permission request under Plan mode, without a card or a saved grant", () => {
+    for (const tool of ["Bash", "Write", "Edit", "WebFetch", "mcp__linear__create_comment", "mcp__linear__list_issues"]) {
+      const verdict = autoVerdict("plan", tool, { commandAllowed: true, toolAllowed: true, ownFilesRead: true, requiresExplicitApproval: true });
+      expect(verdict.approve, tool).toBeNull();
+      expect(verdict.source, tool).toBe("plan-readonly");
+      expect(verdict.deny, tool).toBe(PLAN_DENY_MESSAGE);
+    }
+  });
+
+  it("still never answers a question for the person under Plan mode", () => {
+    expect(autoVerdict("plan", "AskUserQuestion")).toEqual({ approve: null, source: "no-grant" });
+    expect(autoVerdict("plan", "ask_user").approve).toBeNull();
   });
 
   it("holds a sandbox widening for the person in every mode but Full", () => {

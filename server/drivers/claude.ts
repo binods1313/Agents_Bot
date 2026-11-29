@@ -215,7 +215,7 @@ export interface ClaudeConfig {
   managedModels?: string[];
   /** A custom endpoint's own models: the whole catalog, first one the default. No Claude model is offered. */
   endpointModels?: string[];
-  permissionMode: "acceptEdits" | "auto" | "bypassPermissions";
+  permissionMode: "acceptEdits" | "auto" | "bypassPermissions" | "plan";
   tools?: string[];
   disallowedTools?: string[];
   requireApiKey?: boolean; bedrock?: boolean;
@@ -526,7 +526,7 @@ function decodeToolList(value: unknown, field: "tools" | "disallowedTools"): str
 function decodeConfig(raw: unknown): ClaudeConfig {
   const o = (raw ?? {}) as Record<string, unknown>;
   const mode = o.permissionMode;
-  if (mode !== undefined && mode !== "acceptEdits" && mode !== "auto" && mode !== "bypassPermissions") {
+  if (mode !== undefined && mode !== "acceptEdits" && mode !== "auto" && mode !== "bypassPermissions" && mode !== "plan") {
     throw new Error(`claude: invalid permissionMode ${JSON.stringify(mode)}`);
   }
   const tools = decodeToolList(o.tools, "tools");
@@ -871,7 +871,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         ? config.permissionMode
         : turn.approvalMode === "full" ? "bypassPermissions"
           : turn.approvalMode === "auto" ? "auto"
-            : turn.approvalMode === "edits" ? "acceptEdits" : "default";
+            : turn.approvalMode === "edits" ? "acceptEdits"
+              : turn.approvalMode === "plan" ? "plan" : "default";
       const controlsHost = turn.integrations?.localComputer?.scope === "local-computer";
       if (controlsHost && permissionMode === "bypassPermissions" && turn.approvalMode !== "full") {
         throw new Error("local computer control requires the interactive approval broker");

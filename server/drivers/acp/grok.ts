@@ -545,7 +545,7 @@ export const GROK_SUPPORT: AcpSupport = {
     "--permission-mode",
     config.fullAuto
       ? "bypassPermissions"
-      : turn.approvalMode === "auto" ? "auto" : turn.approvalMode === "edits" ? "acceptEdits" : "default",
+      : turn.approvalMode === "auto" ? "auto" : turn.approvalMode === "edits" ? "acceptEdits" : turn.approvalMode === "plan" ? "plan" : "default",
     "agent",
     ...(turn.toolScope !== undefined ? ["--no-leader"] : []),
     ...(turn.model ? ["-m", turn.model] : []),

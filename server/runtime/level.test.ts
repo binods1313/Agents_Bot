@@ -67,7 +67,7 @@ describe("assignmentLevel", () => {
     it("agrees with the capability flags for every engine that has a row", () => {
       const expected = (inherited: Level, driverKind: string): { level: Level; source: LevelSource } => {
         const caps = engineCapabilities(driverKind);
-        const runs: Record<Level, boolean> = { ask: true, edits: caps.edits, auto: caps.nativeReviewer, full: caps.full, custom: false };
+        const runs: Record<Level, boolean> = { ask: true, plan: true, edits: caps.edits, auto: caps.nativeReviewer, full: caps.full, custom: false };
         const from = TRAVELS.indexOf(inherited);
         for (let i = from; i >= 0; i--) {
           const candidate = TRAVELS[i]!;

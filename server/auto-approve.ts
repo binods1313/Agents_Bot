@@ -83,13 +83,19 @@ export type AutoVerdictSource =
   | "explicit-approval-block"
   | "outbound-guard"
   | "safety-floor"
+  | "plan-readonly"
   | "no-grant";
 
 export interface AutoVerdict {
   /** The chip text when the app answers, so an auto-approved action is never invisible; null when a human decides. */
   approve: string | null;
   source: AutoVerdictSource;
+  /** When set, the request is actively denied (never a card): the mode itself forbids the action. */
+  deny?: string;
 }
+
+/** Why a request is denied under Plan mode (read-only). */
+export const PLAN_DENY_MESSAGE = "Plan mode is read-only, so this action was not run.";
 
 export function autoVerdict(
   mode: ApprovalMode,
@@ -109,6 +115,12 @@ export function autoVerdict(
 ): AutoVerdict {
   if (ASKS_A_PERSON.has(bareToolName(tool))) {
     return { approve: null, source: "no-grant" };
+  }
+  // Plan is read-only: it never approves a permission request, never uses a saved
+  // grant, and never asks (a plan edits nothing — the provider's own Plan mode
+  // refuses before the harness would, and where it has none, this deny stands).
+  if (mode === "plan") {
+    return { approve: null, source: "plan-readonly", deny: PLAN_DENY_MESSAGE };
   }
   // Full's promise is literal, sandbox widening included; entering Full is consent-gated by the bot PATCH endpoint.
   if (mode === "full") return { approve: `approved ${tool} (full access)`, source: "full-access" };

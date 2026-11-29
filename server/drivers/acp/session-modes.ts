@@ -12,6 +12,7 @@ export interface AcpSessionModes {
 
 const CANDIDATES: Record<ApprovalMode, readonly string[]> = {
   ask: ["default", "ask", "normal"],
+  plan: ["plan", "plan_mode"],
   edits: ["accept_edits", "acceptedits", "accept-edits", "auto_edit", "auto-edit", "auto-accept"],
   auto: ["default", "ask", "normal"],
   // Full access keeps the agent's own default mode: every permission request still reaches OMB, which approves it

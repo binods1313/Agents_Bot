@@ -51,7 +51,7 @@ const name = z.string().trim().min(1).max(120);
 export const placeSchema = z.object({ id, name }).strict();
 export type Place = z.infer<typeof placeSchema>;
 
-const level = z.enum(["ask", "edits", "auto", "full", "custom"]);
+const level = z.enum(["ask", "plan", "edits", "auto", "full", "custom"]);
 export const linkedBotSchema = z.object({
   id: botId, name, title: z.string().max(200).optional(), description: z.string().max(400).optional(), model: z.string().max(200).optional(), level: level.optional(),
   /** How it looks and where its own chat is, so the other place can draw it as it is drawn at home. */

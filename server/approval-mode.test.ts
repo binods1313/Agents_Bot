@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPROVAL_MODES,
   DEFAULT_APPROVAL_MODE,
+  UnknownApprovalMode,
   approvalModeFor,
   setDefaultApprovalMode,
   supportsApprovalMode,
@@ -11,6 +12,7 @@ import {
   isEmergencyApprovalDowngrade,
   isApprovalMode,
   levelWithin,
+  validateApprovalMode,
 } from "../shared/approval-mode.ts";
 import { BUILT_IN_DRIVERS } from "./drivers/builtIn.ts";
 import { createApprovalModeSupport } from "./harness-capabilities.ts";
@@ -70,10 +72,10 @@ describe("approval modes", () => {
     expect(supportsApprovalMode(driver, "custom")).toBe(false);
     expect(hasNativeAutoReview(driver)).toBe(false);
   });
-  it("recognizes only the five durable values", () => {
-    expect(APPROVAL_MODES).toEqual(["ask", "edits", "auto", "full", "custom"]);
+  it("recognizes only the six durable values", () => {
+    expect(APPROVAL_MODES).toEqual(["ask", "plan", "edits", "auto", "full", "custom"]);
     for (const mode of APPROVAL_MODES) expect(isApprovalMode(mode)).toBe(true);
-    for (const value of [undefined, null, true, "automatic", "bypass"]) {
+    for (const value of [undefined, null, true, "automatic", "bypass", "planning"]) {
       expect(isApprovalMode(value)).toBe(false);
     }
   });
@@ -190,5 +192,40 @@ describe("a level within another", () => {
     expect(levelWithin("custom", "custom")).toBe(true);
     expect(levelWithin("custom", "full")).toBe(false);
     expect(levelWithin("ask", "custom")).toBe(false);
+  });
+});
+
+describe("plan mode", () => {
+  it("is a recognized mode that every engine offers (the harness enforces it)", () => {
+    expect(isApprovalMode("plan")).toBe(true);
+    for (const driver of ["codex", "claudeAgent", "piAgent", "unknown", undefined]) {
+      expect(supportsApprovalMode(driver, "plan"), String(driver)).toBe(true);
+    }
+  });
+
+  it("sits between Ask and Edits on the permission ladder", () => {
+    expect(levelWithin("ask", "plan")).toBe(true);
+    expect(levelWithin("plan", "edits")).toBe(true);
+    expect(levelWithin("plan", "ask")).toBe(false);
+    expect(levelWithin("edits", "plan")).toBe(false);
+  });
+
+  it("needs no engine-switch drop: every engine enforces it harness-side", () => {
+    expect(modelSwitchNeedsAsk("plan", "claudeAgent", "codex")).toBe(false);
+    expect(modelSwitchNeedsAsk("plan", "codex", "piAgent")).toBe(false);
+  });
+});
+
+describe("UnknownApprovalMode validation", () => {
+  it("returns the default for undefined", () => {
+    expect(validateApprovalMode(undefined)).toBe(DEFAULT_APPROVAL_MODE);
+  });
+
+  it("accepts every known mode and rejects anything else with a clear message", () => {
+    for (const mode of APPROVAL_MODES) expect(validateApprovalMode(mode)).toBe(mode);
+    for (const bad of [null, true, "bypass", "automatic", "planning", 0, ""]) {
+      expect(() => validateApprovalMode(bad)).toThrow(UnknownApprovalMode);
+      expect(() => validateApprovalMode(bad)).toThrow(/approval mode must be one of: ask, plan, edits, auto, full, custom/);
+    }
   });
 });

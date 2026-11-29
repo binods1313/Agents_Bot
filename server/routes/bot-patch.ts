@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { approvalModeFor, isApprovalMode, type ApprovalMode } from "../../shared/approval-mode.ts";
+import { approvalModeFor, validateApprovalMode, type ApprovalMode } from "../../shared/approval-mode.ts";
 import { normalizeConnectorScopes, widensConnectorScopes } from "../../shared/connector-scopes.ts";
 import { isBotLiveVoice } from "../../shared/live-call.ts";
 import { normalizeOutboundPolicy } from "../../shared/outbound.ts";
@@ -521,12 +521,13 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       }
       let requestedApprovalMode: ApprovalMode;
       if (body.approvalMode !== undefined) {
-        if (!isApprovalMode(body.approvalMode)) {
+        try {
+          requestedApprovalMode = validateApprovalMode(body.approvalMode);
+        } catch (error) {
           return json(res, 400, {
-            error: "approvalMode must be ask, auto, full, or custom",
+            error: error instanceof Error ? error.message : "invalid approvalMode",
           });
         }
-        requestedApprovalMode = body.approvalMode;
       } else if (body.autoApprove !== undefined) {
         // Older clients' boolean can choose only Auto or Ask, never Full access.
         requestedApprovalMode = body.autoApprove ? "auto" : "ask";
