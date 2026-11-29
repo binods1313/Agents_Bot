@@ -15,6 +15,9 @@ const visibility: ActivityEntry = {
 const approval: ActivityEntry = {
   type: "approval", at: "2026-09-20T11:00:00.000Z", who: "ada@example.test", what: "user-approved", source: "user", bot: "Ops", tool: "Bash", summary: "echo hi", threadId: "t1",
 };
+const planDenied: ActivityEntry = {
+  type: "approval", at: "2026-09-20T11:05:00.000Z", who: "harness", what: "auto-denied", source: "plan-readonly", bot: "Ops", tool: "Bash", summary: "rm -rf build", threadId: "t2",
+};
 
 describe("activity helpers", () => {
   it("builds the query the list and the CSV share, leaving empty filters out", () => {
@@ -27,6 +30,7 @@ describe("activity helpers", () => {
     expect(describeEntry(visibility)).toBe("Changed who can see a bot: Payroll");
     expect(describeEntry(approval)).toBe("Approved: Bash in Ops");
     expect(describeEntry({ ...visibility, action: "future.thing", target: undefined })).toBe("future.thing");
+    expect(describeEntry(planDenied)).toBe("Declined automatically: Bash in Ops");
     expect(whoLabel("Command line")).toBe("Command line");
     expect(whoLabel("")).toBe("—");
     expect(formatValue({ people: ["ada@example.test"] })).toBe('{"people":["ada@example.test"]}');
@@ -48,5 +52,11 @@ describe("activity row", () => {
     expect(html).toContain("Approved: Bash in Ops");
     expect(html).toContain("echo hi");
     expect(html).not.toContain("aria-expanded");
+  });
+
+  it("shows a Plan-denied decision with its denied outcome", () => {
+    const html = renderToStaticMarkup(createElement(ActivityRow, { entry: planDenied }));
+    expect(html).toContain("Declined automatically: Bash in Ops");
+    expect(html).toContain("rm -rf build");
   });
 });

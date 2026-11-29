@@ -18,6 +18,11 @@ describe("approval mode selector", () => {
         description: "Requests approval for commands and file changes",
       },
       {
+        mode: "plan",
+        label: "Plan",
+        description: "Read-only: plans without changing anything",
+      },
+      {
         mode: "edits",
         label: "Auto-accept edits",
         description: "Approves file edits automatically; other actions can still require approval",
@@ -43,12 +48,14 @@ describe("approval mode selector", () => {
   it("offers provider-supported Full access but keeps config.toml Codex-only", () => {
     expect(approvalModeOptionsFor("codex").map((option) => option.mode)).toEqual([
       "ask",
+      "plan",
       "auto",
       "full",
       "custom",
     ]);
     expect(approvalModeOptionsFor("claudeAgent").map((option) => option.mode)).toEqual([
       "ask",
+      "plan",
       "edits",
       "auto",
       "full",
@@ -56,25 +63,26 @@ describe("approval mode selector", () => {
   });
 
   it.each(["cursorAgent", "opencodeGo"])("offers Full access for %s, and no Edits level it cannot map", (kind) => {
-    expect(approvalModeOptionsFor(kind).map((option) => option.mode)).toEqual(["ask", "auto", "full"]);
-    expect(approvalModeOptionsFor(kind, false).map((option) => option.mode)).toEqual(["ask", "auto", "full"]);
+    expect(approvalModeOptionsFor(kind).map((option) => option.mode)).toEqual(["ask", "plan", "auto", "full"]);
+    expect(approvalModeOptionsFor(kind, false).map((option) => option.mode)).toEqual(["ask", "plan", "auto", "full"]);
   });
 
   it("offers Grok its native acceptEdits as Auto-accept edits", () => {
-    expect(approvalModeOptionsFor("grokAgent").map((option) => option.mode)).toEqual(["ask", "edits", "auto", "full"]);
-    expect(approvalModeOptionsFor("grokAgent", false).map((option) => option.mode)).toEqual(["ask", "edits", "auto", "full"]);
+    expect(approvalModeOptionsFor("grokAgent").map((option) => option.mode)).toEqual(["ask", "plan", "edits", "auto", "full"]);
+    expect(approvalModeOptionsFor("grokAgent", false).map((option) => option.mode)).toEqual(["ask", "plan", "edits", "auto", "full"]);
   });
 
   it("offers Antigravity Auto as the explicit full-access grant, not native review", () => {
     const options = approvalModeOptionsFor("antigravityAgent");
     expect(options.map(({ mode, label }) => ({ mode, label }))).toEqual([
       { mode: "ask", label: "Ask for approval" },
+      { mode: "plan", label: "Plan" },
       { mode: "edits", label: "Auto-accept edits" },
       { mode: "full", label: "Auto (full access)" },
     ]);
-    expect(options[2].chip).toBe("Auto");
-    expect(options[2].description).toContain("Automatically approve tool requests");
-    expect(approvalModeOptionsFor("antigravityAgent", false).map((option) => option.mode)).toEqual(["ask", "edits", "full"]);
+    expect(options[3].chip).toBe("Auto");
+    expect(options[3].description).toContain("Automatically approve tool requests");
+    expect(approvalModeOptionsFor("antigravityAgent", false).map((option) => option.mode)).toEqual(["ask", "plan", "edits", "full"]);
   });
 
   it("shows the effective Antigravity mode without upgrading saved Auto settings", () => {
@@ -93,16 +101,17 @@ describe("approval mode selector", () => {
   it("explains Auto fallbacks and offers Full, the default level, on every provider", () => {
     expect(approvalModeOptionsFor("grokAgent").find((option) => option.mode === "auto")?.description).toContain("automatic review to approve routine actions");
     expect(approvalModeOptionsFor("customAgent").find((option) => option.mode === "auto")?.description).toContain("behaves like Ask");
-    expect(approvalModeOptionsFor("customAgent").map((option) => option.mode)).toEqual(["ask", "auto", "full"]);
+    expect(approvalModeOptionsFor("customAgent").map((option) => option.mode)).toEqual(["ask", "plan", "auto", "full"]);
   });
 
   it("offers Full without the packaged desktop bridge and hides only Custom", () => {
     expect(approvalModeOptionsFor("codex", false).map((option) => option.mode)).toEqual([
       "ask",
+      "plan",
       "auto",
       "full",
     ]);
-    expect(approvalModeOptionsFor("claudeAgent", false).map((option) => option.mode)).toEqual(["ask", "edits", "auto", "full"]);
+    expect(approvalModeOptionsFor("claudeAgent", false).map((option) => option.mode)).toEqual(["ask", "plan", "edits", "auto", "full"]);
   });
 
   it("keeps the composer trigger icon-only and the settings trigger labeled", () => {
@@ -127,5 +136,18 @@ describe("approval mode selector", () => {
       providerName: "Missing provider", driverKind: "", onSelect: () => {},
     }));
     expect(html).toContain('aria-label="Custom (config.toml) for Missing provider"');
+  });
+
+  it("offers Plan on every engine and renders it as the chosen level", () => {
+    for (const driver of ["codex", "claudeAgent", "grokAgent", "customAgent"]) {
+      const options = approvalModeOptionsFor(driver);
+      expect(options.map((option) => option.mode)).toContain("plan");
+      expect(options.find((option) => option.mode === "plan")?.chip).toBe("Plan");
+    }
+    const html = renderToStaticMarkup(createElement(ApprovalModeSelector, {
+      approvalMode: "plan", providerName: "Codex", driverKind: "codex", onSelect: () => {},
+    }));
+    expect(html).toContain('aria-label="Plan for Codex"');
+    expect(html).toContain('title="Plan"');
   });
 });

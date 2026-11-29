@@ -189,3 +189,21 @@ describe("Sending on your behalf", () => {
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "ask" } } });
   });
 });
+
+describe("Plan mode", () => {
+  it("applies Plan as the bot's own rule, without touching threads", () => {
+    render(base);
+    choose("Plan");
+    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { approvalMode: "plan" } });
+  });
+
+  it("offers Plan alongside Ask and Full in the approvals menu", () => {
+    render(base);
+    flushSync(() => host.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!.click());
+    const texts = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+      .map((button) => button.textContent ?? "");
+    expect(texts.some((text) => text.startsWith("Plan"))).toBe(true);
+    expect(texts.some((text) => text.startsWith("Ask for approval"))).toBe(true);
+    expect(texts.some((text) => text.startsWith("Full access"))).toBe(true);
+  });
+});

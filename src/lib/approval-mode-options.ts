@@ -1,4 +1,4 @@
-import { FilePen, Hand, Settings, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Eye, FilePen, Hand, Settings, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import { hasNativeAutoReview, supportsApprovalMode, type ApprovalMode } from "../../shared/approval-mode";
 import { t } from "@/lib/i18n";
@@ -15,6 +15,7 @@ const APPROVAL_MODE_KEYS: ReadonlyArray<{
   Icon: typeof Hand;
 }> = [
   { mode: "ask", labelKey: "approvalMode.ask.label", chipKey: "approvalMode.ask.chip", descriptionKey: "approvalMode.ask.desc", Icon: Hand },
+  { mode: "plan", labelKey: "approvalMode.plan.label", chipKey: "approvalMode.plan.chip", descriptionKey: "approvalMode.plan.desc", Icon: Eye },
   { mode: "edits", labelKey: "approvalMode.edits.label", chipKey: "approvalMode.edits.chip", descriptionKey: "approvalMode.edits.desc", Icon: FilePen },
   { mode: "auto", labelKey: "approvalMode.auto.label", chipKey: "approvalMode.auto.chip", descriptionKey: "approvalMode.auto.desc", Icon: ShieldCheck },
   { mode: "full", labelKey: "approvalMode.full.label", chipKey: "approvalMode.full.chip", descriptionKey: "approvalMode.full.desc", Icon: ShieldAlert },

@@ -9,7 +9,7 @@ import { accessOfBot, withPerson } from "@/components/bot-access/access";
 import { offeredEffortLevels, type EffortLevel, type ModelSelection } from "../../shared/wire";
 
 /** Custom is per bot: it can only be granted through the desktop's confirmation for that one bot. */
-export const TEAM_APPROVAL_MODES = ["ask", "edits", "auto", "full"] as const satisfies readonly ApprovalMode[];
+export const TEAM_APPROVAL_MODES = ["ask", "plan", "edits", "auto", "full"] as const satisfies readonly ApprovalMode[];
 export type TeamApprovalMode = (typeof TEAM_APPROVAL_MODES)[number];
 
 export type TeamChange =
