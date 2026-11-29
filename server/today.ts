@@ -10,7 +10,7 @@ import type { PlaceRow, PlaceState } from "../shared/place-view.ts";
 import type { ServerTextParams } from "../shared/server-text.ts";
 import type { RoutineRunReport, RoutineRunStatus, RoutineRunTrigger } from "../shared/routines.ts";
 import { classifyToolCall, isReportRoutine, minutesSaved, OUTCOME_CATEGORIES, toolApps, type OutcomeCategory, type OutcomeCounts } from "../shared/today-outcomes.ts";
-import { NEEDS_YOU_WINDOW_MS, TODAY_MAX_LINES, TODAY_MAX_WINDOW_MS, type NeedsYouItem, type TodayLine, type TodayReport, type TodayStarter } from "../shared/today.ts";
+import { NEEDS_YOU_WINDOW_MS, TODAY_MAX_LINES, TODAY_MAX_WINDOW_MS, type NeedsYouItem, type TodayAlert, type TodayDueTask, type TodayLine, type TodayReport, type TodayStarter } from "../shared/today.ts";
 import { trialCreditKind } from "../shared/trial-credit.ts";
 import { toolkitName } from "./activity.ts";
 import { classifyError } from "./drivers/retry.ts";
@@ -51,6 +51,10 @@ export interface TodaySources {
   /** Work parked on a question for the person (a NEEDS INPUT line rather than a card); one its requester decides
    * (`decide`) waits on no person. */
   parked: ReadonlyArray<{ id: string; botId: string; threadId: string; question?: string; decide?: unknown; createdAt: number }>;
+  /** Guardrail alerts (circuit-breaker escalations) from the harness, newest first. */
+  alerts?: () => TodayAlert[];
+  /** Work due now or soon (active/queued routine runs). */
+  dueTasks?: () => TodayDueTask[];
 }
 
 /** Place failures a person fixes by changing a setting or plan; the rest pass or retry by themselves. */
@@ -245,6 +249,8 @@ export function todayReport(sources: TodaySources, viewer: TodayViewer, requeste
     lines: finished,
     moreLines: Math.max(0, lines.length - shown.length),
     routineCount: (sources.routines?.listRoutines() ?? []).filter((routine) => viewer.routine(routine)).length,
+    alerts: sources.alerts?.() ?? [],
+    dueTasks: sources.dueTasks?.() ?? [],
   };
 }
 

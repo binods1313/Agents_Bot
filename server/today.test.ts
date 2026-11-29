@@ -303,3 +303,34 @@ describe("needs you", () => {
     expect(kinds(todayReport(w.sources(), ADMIN, NOW - HOUR, NOW).needsYou)).toContainEqual(["out-of-credit", "used_up"]);
   });
 });
+
+describe("today report guardrail alerts and due tasks", () => {
+  it("includes breaker alerts and due tasks from the sources", () => {
+    const w = world();
+    const sources = {
+      ...w.sources(),
+      alerts: () => [{
+        kind: "breaker" as const, id: "a1", at: NOW - 1000, botId: w.atlas.id, threadId: w.atlas.threadId,
+        level: "constrained", reason: "token velocity above ceiling",
+      }],
+      dueTasks: () => [{
+        id: "d1", at: NOW, title: "Morning briefing", botId: w.atlas.id, threadId: w.atlas.threadId, dueAt: NOW,
+      }],
+    };
+    const report = todayReport(sources, ADMIN, MIDNIGHT, NOW);
+    expect(report.alerts).toEqual([{
+      kind: "breaker", id: "a1", at: NOW - 1000, botId: w.atlas.id, threadId: w.atlas.threadId,
+      level: "constrained", reason: "token velocity above ceiling",
+    }]);
+    expect(report.dueTasks).toEqual([{
+      id: "d1", at: NOW, title: "Morning briefing", botId: w.atlas.id, threadId: w.atlas.threadId, dueAt: NOW,
+    }]);
+  });
+
+  it("defaults to no alerts or due tasks when the sources do not provide them", () => {
+    const w = world();
+    const report = todayReport(w.sources(), ADMIN, MIDNIGHT, NOW);
+    expect(report.alerts).toEqual([]);
+    expect(report.dueTasks).toEqual([]);
+  });
+});

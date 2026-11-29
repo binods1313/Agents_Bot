@@ -58,6 +58,31 @@ export interface TodayReport {
   moreLines: number;
   /** Routines the viewer can see, so an empty page can name its next step. */
   routineCount: number;
+  /** Guardrail alerts still worth a look (circuit-breaker escalations). */
+  alerts?: TodayAlert[];
+  /** Work due now or soon across the viewer's bots (active/queued routine runs). */
+  dueTasks?: TodayDueTask[];
+}
+
+/** A circuit-breaker escalation worth surfacing on the Today page. */
+export interface TodayAlert {
+  kind: "breaker";
+  id: string;
+  at: number;
+  botId?: string;
+  threadId?: string;
+  level: string;
+  reason: string;
+}
+
+/** A routine run that is due now or soon, and still unfinished. */
+export interface TodayDueTask {
+  id: string;
+  at: number;
+  botId?: string;
+  threadId?: string;
+  title: string;
+  dueAt?: number;
 }
 
 export const TODAY_MAX_LINES = 300;
