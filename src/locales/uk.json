@@ -4467,5 +4467,9 @@
   "needsYou.place": "Потрібне налаштування",
   "needsYou.question": "Питання",
   "needsYou.item": "Потребує вашої уваги",
-  "alerts.breaker": "Автоматичний вимикач"
+  "alerts.breaker": "Автоматичний вимикач",
+  "livePages.panel.aria": "Жива сторінка: {name}",
+  "livePages.panel.bot": "від {name}",
+  "livePages.panel.clear": "Закрити сторінку",
+  "livePages.panel.booting": "Підготовка живої сторінки…"
 }

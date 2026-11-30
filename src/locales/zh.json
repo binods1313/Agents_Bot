@@ -12281,5 +12281,9 @@
   "needsYou.place": "需要设置",
   "needsYou.question": "问题",
   "needsYou.item": "需要你",
-  "alerts.breaker": "断路器"
+  "alerts.breaker": "断路器",
+  "livePages.panel.aria": "实时页面：{name}",
+  "livePages.panel.bot": "由 {name} 创建",
+  "livePages.panel.clear": "关闭页面",
+  "livePages.panel.booting": "正在准备实时页面…"
 }

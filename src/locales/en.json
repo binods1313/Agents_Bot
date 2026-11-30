@@ -12373,5 +12373,9 @@
   "needsYou.place": "Setup needed",
   "needsYou.question": "Question",
   "needsYou.item": "Needs you",
-  "alerts.breaker": "Circuit breaker"
+  "alerts.breaker": "Circuit breaker",
+  "livePages.panel.aria": "Live page: {name}",
+  "livePages.panel.bot": "by {name}",
+  "livePages.panel.clear": "Clear page",
+  "livePages.panel.booting": "Preparing live page…"
 }

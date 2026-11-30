@@ -11947,5 +11947,9 @@
   "needsYou.place": "Configurazione necessaria",
   "needsYou.question": "Domanda",
   "needsYou.item": "Serve il tuo intervento",
-  "alerts.breaker": "Interruttore"
+  "alerts.breaker": "Interruttore",
+  "livePages.panel.aria": "Pagina live: {name}",
+  "livePages.panel.bot": "di {name}",
+  "livePages.panel.clear": "Chiudi pagina",
+  "livePages.panel.booting": "Preparazione pagina live…"
 }

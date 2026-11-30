@@ -6785,5 +6785,9 @@
   "needsYou.place": "Configuración necesaria",
   "needsYou.question": "Pregunta",
   "needsYou.item": "Te necesita",
-  "alerts.breaker": "Interruptor"
+  "alerts.breaker": "Interruptor",
+  "livePages.panel.aria": "Página en vivo: {name}",
+  "livePages.panel.bot": "por {name}",
+  "livePages.panel.clear": "Limpiar página",
+  "livePages.panel.booting": "Preparando página en vivo…"
 }

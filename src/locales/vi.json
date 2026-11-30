@@ -6461,5 +6461,9 @@
   "needsYou.place": "Cần thiết lập",
   "needsYou.question": "Câu hỏi",
   "needsYou.item": "Cần bạn",
-  "alerts.breaker": "Bộ ngắt mạch"
+  "alerts.breaker": "Bộ ngắt mạch",
+  "livePages.panel.aria": "Trang trực tiếp: {name}",
+  "livePages.panel.bot": "bởi {name}",
+  "livePages.panel.clear": "Đóng trang",
+  "livePages.panel.booting": "Đang chuẩn bị trang…"
 }

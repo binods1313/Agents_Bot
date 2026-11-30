@@ -142,6 +142,16 @@ providers dimmed with the reason. Switch a bot's model mid-conversation.
 Open the Computer panel and the bot's cloud desktop spins up on its own — live screen preview while it
 works, "Open desktop" to take over in your browser, or point the bot at *this Mac* instead.
 
+Sandbox computers (Docker, E2B, Daytona) join the same registry: a bot works in an isolated container or
+cloud sandbox with a persistent home, and a provider whose CLI/service or API key is missing degrades
+cleanly to "unavailable" instead of failing the harness.
+
+### 🧾 Live pages beside the chat
+
+Bots render artifacts — dashboards, charts, documents — into a sandboxed Live Pages viewer that opens
+beside the conversation. The frame can never reach the network (strict CSP) and updates in place as the
+bot iterates, so a bot can show you its work without you leaving the thread.
+
 <img src="docs/screenshots/computer-panel.png" alt="Computer panel with live screen preview" width="100%">
 
 </td>

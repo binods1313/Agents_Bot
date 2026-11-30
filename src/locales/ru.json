@@ -7535,5 +7535,9 @@
   "needsYou.place": "Требуется настройка",
   "needsYou.question": "Вопрос",
   "needsYou.item": "Требует вашего внимания",
-  "alerts.breaker": "Автоматический выключатель"
+  "alerts.breaker": "Автоматический выключатель",
+  "livePages.panel.aria": "Живая страница: {name}",
+  "livePages.panel.bot": "от {name}",
+  "livePages.panel.clear": "Закрыть страницу",
+  "livePages.panel.booting": "Подготовка живой страницы…"
 }

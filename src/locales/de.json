@@ -4597,5 +4597,9 @@
   "needsYou.place": "Einrichtung nötig",
   "needsYou.question": "Frage",
   "needsYou.item": "Braucht dich",
-  "alerts.breaker": "Schutzschalter"
+  "alerts.breaker": "Schutzschalter",
+  "livePages.panel.aria": "Live-Seite: {name}",
+  "livePages.panel.bot": "von {name}",
+  "livePages.panel.clear": "Seite schließen",
+  "livePages.panel.booting": "Live-Seite wird vorbereitet…"
 }

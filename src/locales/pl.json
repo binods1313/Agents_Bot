@@ -7481,5 +7481,9 @@
   "needsYou.place": "Wymagana konfiguracja",
   "needsYou.question": "Pytanie",
   "needsYou.item": "Wymaga Twojej uwagi",
-  "alerts.breaker": "Wyłącznik obwodu"
+  "alerts.breaker": "Wyłącznik obwodu",
+  "livePages.panel.aria": "Strona na żywo: {name}",
+  "livePages.panel.bot": "autor: {name}",
+  "livePages.panel.clear": "Zamknij stronę",
+  "livePages.panel.booting": "Przygotowywanie strony…"
 }

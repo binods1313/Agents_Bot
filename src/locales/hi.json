@@ -4050,5 +4050,9 @@
   "needsYou.place": "सेटअप आवश्यक",
   "needsYou.question": "प्रश्न",
   "needsYou.item": "आपकी ज़रूरत",
-  "alerts.breaker": "सर्किट ब्रेकर"
+  "alerts.breaker": "सर्किट ब्रेकर",
+  "livePages.panel.aria": "लाइव पेज: {name}",
+  "livePages.panel.bot": "{name} द्वारा",
+  "livePages.panel.clear": "पेज साफ़ करें",
+  "livePages.panel.booting": "लाइव पेज तैयार हो रहा है…"
 }

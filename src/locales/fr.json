@@ -4198,5 +4198,9 @@
   "needsYou.place": "Configuration requise",
   "needsYou.question": "Question",
   "needsYou.item": "A besoin de vous",
-  "alerts.breaker": "Disjoncteur"
+  "alerts.breaker": "Disjoncteur",
+  "livePages.panel.aria": "Page en direct : {name}",
+  "livePages.panel.bot": "par {name}",
+  "livePages.panel.clear": "Fermer la page",
+  "livePages.panel.booting": "Préparation de la page…"
 }

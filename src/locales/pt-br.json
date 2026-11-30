@@ -12373,5 +12373,9 @@
   "needsYou.place": "Configuração necessária",
   "needsYou.question": "Pergunta",
   "needsYou.item": "Precisa de você",
-  "alerts.breaker": "Disjuntor"
+  "alerts.breaker": "Disjuntor",
+  "livePages.panel.aria": "Página ao vivo: {name}",
+  "livePages.panel.bot": "por {name}",
+  "livePages.panel.clear": "Fechar página",
+  "livePages.panel.booting": "Preparando página ao vivo…"
 }

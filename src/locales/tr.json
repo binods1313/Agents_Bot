@@ -6280,5 +6280,9 @@
   "needsYou.place": "Kurulum gerekli",
   "needsYou.question": "Soru",
   "needsYou.item": "Sana ihtiyaç var",
-  "alerts.breaker": "Devre kesici"
+  "alerts.breaker": "Devre kesici",
+  "livePages.panel.aria": "Canlı sayfa: {name}",
+  "livePages.panel.bot": "{name} tarafından",
+  "livePages.panel.clear": "Sayfayı kapat",
+  "livePages.panel.booting": "Canlı sayfa hazırlanıyor…"
 }

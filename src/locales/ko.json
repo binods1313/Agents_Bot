@@ -8012,5 +8012,9 @@
   "needsYou.place": "설정 필요",
   "needsYou.question": "질문",
   "needsYou.item": "당신의 조치 필요",
-  "alerts.breaker": "차단기"
+  "alerts.breaker": "차단기",
+  "livePages.panel.aria": "라이브 페이지: {name}",
+  "livePages.panel.bot": "{name} 작성",
+  "livePages.panel.clear": "페이지 닫기",
+  "livePages.panel.booting": "라이브 페이지 준비 중…"
 }

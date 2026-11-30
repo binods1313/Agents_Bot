@@ -8321,5 +8321,9 @@
   "needsYou.place": "セットアップが必要",
   "needsYou.question": "質問",
   "needsYou.item": "あなたの対応が必要",
-  "alerts.breaker": "サーキットブレーカー"
+  "alerts.breaker": "サーキットブレーカー",
+  "livePages.panel.aria": "ライブページ: {name}",
+  "livePages.panel.bot": "{name} 作成",
+  "livePages.panel.clear": "ページを閉じる",
+  "livePages.panel.booting": "ライブページを準備中…"
 }

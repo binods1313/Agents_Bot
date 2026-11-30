@@ -10610,5 +10610,9 @@
   "needsYou.place": "需要設定",
   "needsYou.question": "問題",
   "needsYou.item": "需要你",
-  "alerts.breaker": "斷路器"
+  "alerts.breaker": "斷路器",
+  "livePages.panel.aria": "即時頁面：{name}",
+  "livePages.panel.bot": "由 {name} 建立",
+  "livePages.panel.clear": "關閉頁面",
+  "livePages.panel.booting": "正在準備即時頁面…"
 }
