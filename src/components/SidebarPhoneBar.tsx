@@ -33,6 +33,13 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
       active: state.activeView === "team-map",
       onSelect: () => dispatch({ type: "showTeamMap" }),
     },
+    {
+      key: "today",
+      label: t("sidebar.nav.today"),
+      icon: <LayoutGrid size={18} />,
+      active: state.activeView === "today",
+      onSelect: () => dispatch({ type: "showToday" }),
+    },
     ...(filesReady ? [{
       key: "files",
       label: t("sidebar.nav.files"),

@@ -1,4 +1,4 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
+import { AppWindow, FolderOpen, FolderTree, Globe, Loader2, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import { useAppTriggers } from "@/lib/app-triggers";
@@ -137,6 +137,15 @@ export function SidebarFooterNav({
     icon={(active) => <Zap size={iconSize} className={tone(active)} />}
     onClick={() => dispatch({ type: "showRoutines", view: "list" })}
   />;
+  const todayRow = <NavRow
+    id="today"
+    label={t("sidebar.nav.today")}
+    tourId="nav-today"
+    iconsOnly={iconsOnly || toolbar}
+    active={state.activeView === "today"}
+    icon={(active) => <Loader2 size={iconSize} className={tone(active)} />}
+    onClick={() => dispatch({ type: "showToday" })}
+  />;
   const filesRow = useCloudFilesReady() && <NavRow
     id="files"
     label={t("sidebar.nav.files")}
@@ -162,6 +171,7 @@ export function SidebarFooterNav({
   const rows = (
     <>
       {automationsRow}
+      {todayRow}
       {appsRow}
       {(advanced || iconsOnly) && (
         <NavRow

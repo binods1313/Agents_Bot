@@ -356,9 +356,9 @@ describe("Announcements in the profile menu", () => {
     expect(advanced.find((item) => item.key === "announcements")).toMatchObject({ label: "Announcements", attention: true, active: false, separatorBefore: true });
     advanced.find((item) => item.key === "announcements")!.onSelect();
     expect(open).toHaveBeenCalledOnce();
-    const simple = build({ simple: { tools: toolMenuItems({ activeView: "announcements", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop }) },
+    const simple = build({ simple: { tools: toolMenuItems({ activeView: "announcements", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onToday: noop }) },
       announcements: { unread: false, active: true, onSelect: noop } });
-    expect(simple.map((item) => item.key)).toEqual(["account", "phone-devices", "settings", "automations", "team-map", "plan", "announcements", "support"]);
+    expect(simple.map((item) => item.key)).toEqual(["account", "phone-devices", "settings", "automations", "team-map", "today", "plan", "announcements", "support"]);
     expect(simple.find((item) => item.key === "announcements")).toMatchObject({ attention: false, active: true, separatorBefore: true });
   });
 
@@ -373,7 +373,7 @@ describe("Announcements in the profile menu", () => {
 
 describe("Simple mode's account menu", () => {
   const noop = () => {};
-  const tools = toolMenuItems({ activeView: "routines", automationsNeedYou: true, onAutomations: noop, onTeamMap: noop });
+  const tools = toolMenuItems({ activeView: "routines", automationsNeedYou: true, onAutomations: noop, onTeamMap: noop, onToday: noop });
   const place = (patch: Partial<Parameters<typeof placeMenuItems>[0]> = {}) => ({
     bridge: { state: async () => ({ local: true, name: "This computer" }), menu: async () => {} },
     current: { local: true, name: "This computer" },
@@ -403,7 +403,7 @@ describe("Simple mode's account menu", () => {
     expect(groups(items)).toEqual([
       ["account"],
       ["phone-devices", "settings"],
-      ["automations", "team-map"],
+      ["automations", "team-map", "today"],
       ["plan"],
       ["support"],
     ]);
@@ -433,19 +433,19 @@ describe("Simple mode's account menu", () => {
 
   it("adds Files once My Cloud's files are ready and Archived bots while there are any, after Team map", () => {
     const open = vi.fn();
-    const items = toolMenuItems({ activeView: "files", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onFiles: noop, archived: { count: 3, open } });
-    expect(items.map((item) => [item.key, item.active, item.value])).toEqual([["automations", false, undefined], ["team-map", false, undefined], ["files", true, undefined], ["archived", undefined, "3"]]);
-    items[3]!.onSelect();
+    const items = toolMenuItems({ activeView: "files", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onToday: noop, onFiles: noop, archived: { count: 3, open } });
+    expect(items.map((item) => [item.key, item.active, item.value])).toEqual([["automations", false, undefined], ["team-map", false, undefined], ["today", false, undefined], ["files", true, undefined], ["archived", undefined, "3"]]);
+    items[4]!.onSelect();
     expect(open).toHaveBeenCalledOnce();
-    expect(toolMenuItems({ activeView: "chat", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, archived: { count: 0, open } }).map((item) => item.key)).toEqual(["automations", "team-map"]);
+    expect(toolMenuItems({ activeView: "chat", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onToday: noop, archived: { count: 0, open } }).map((item) => item.key)).toEqual(["automations", "team-map", "today"]);
   });
 
   it("has Published apps among the tools, after Files and before Archived bots, lit while its page is open", () => {
     const openApps = vi.fn();
-    const items = toolMenuItems({ activeView: "published-apps", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onFiles: noop, onPublishedApps: openApps, archived: { count: 1, open: noop } });
-    expect(items.map((item) => [item.key, item.label, item.active])).toEqual([["automations", "Automations", false], ["team-map", "Team map", false], ["files", "Files", false],
+    const items = toolMenuItems({ activeView: "published-apps", automationsNeedYou: false, onAutomations: noop, onTeamMap: noop, onToday: noop, onFiles: noop, onPublishedApps: openApps, archived: { count: 1, open: noop } });
+    expect(items.map((item) => [item.key, item.label, item.active])).toEqual([["automations", "Automations", false], ["team-map", "Team map", false], ["today", "Today", false], ["files", "Files", false],
       ["published-apps", "Published apps", true], ["archived", "Archived bots", undefined]]);
-    items[3]!.onSelect();
+    items[4]!.onSelect();
     expect(openApps).toHaveBeenCalledOnce();
   });
 
@@ -485,7 +485,7 @@ describe("Simple mode's account menu", () => {
       ["cloud-move"],
       ["account"],
       ["phone-devices", "settings"],
-      ["automations", "team-map"],
+      ["automations", "team-map", "today"],
       ["plan"],
       ["support"],
     ]);
@@ -522,7 +522,7 @@ describe("Simple mode's account menu", () => {
   });
 
   it("marks Automations open and needing attention, and Team map plain", () => {
-    expect(tools.map((item) => [item.key, item.active, item.attention])).toEqual([["automations", true, true], ["team-map", false, undefined]]);
+    expect(tools.map((item) => [item.key, item.active, item.attention])).toEqual([["automations", true, true], ["team-map", false, undefined], ["today", false, undefined]]);
   });
 
   it("ticks the current place and switches through the same native menu as the server pill", () => {

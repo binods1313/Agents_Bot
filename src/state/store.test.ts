@@ -2573,6 +2573,14 @@ describe("activity panel", () => {
     expect(reducer(open, { type: "showTeamMap" }).activityOpen).toBe(false);
   });
 
+  it("opens Today as its own page and closes the panels; chat comes back", () => {
+    const open = { ...initialState, activityOpen: true, computerOpen: true, settingsOpen: true, pluginsOpen: true };
+    const today = reducer(open, { type: "showToday" });
+    expect(today).toMatchObject({ activeView: "today", activityOpen: false, computerOpen: false, settingsOpen: false, pluginsOpen: false });
+    expect(reducer(today, { type: "showChat" }).activeView).toBe("chat");
+    expect(reducer(today, { type: "showTeamMap" }).activeView).toBe("team-map");
+  });
+
   it("opens Files as its own page, carrying the folders it should offer to share only when asked", () => {
     const open = { ...initialState, activityOpen: true, appSettingsOpen: true, settingsOpen: true };
     const suggested = reducer(open, { type: "showFiles", suggest: ["/Users/ada/site"] });

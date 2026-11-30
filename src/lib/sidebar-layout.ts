@@ -14,6 +14,7 @@ export const BOT_CHATS_SECTION_ID = "builtin:bot-chats";
 export const BOTS_SECTION_ID = "builtin:bots";
 export const ATTENTION_SECTION_ID = "builtin:attention";
 export const TOOLS_SECTION_ID = "builtin:tools";
+export const TODAY_SECTION_ID = "builtin:today";
 
 const USER_SECTION_PREFIX = "section:";
 
@@ -65,6 +66,7 @@ export function sidebarSectionLabel(id: SidebarSectionId): string {
   if (id === CHANNELS_SECTION_ID) return "Group chats";
   if (id === BOT_CHATS_SECTION_ID) return "Bot threads";
   if (id === BOTS_SECTION_ID) return "Bots";
+  if (id === TODAY_SECTION_ID) return "Today";
   return userSectionName(id) ?? id;
 }
 
@@ -267,7 +269,7 @@ export function orderedSidebarSections(
   return result;
 }
 
-export const SIMPLE_FIRST_SECTION_IDS: readonly SidebarSectionId[] = [PINNED_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, BOT_CHATS_SECTION_ID];
+export const SIMPLE_FIRST_SECTION_IDS: readonly SidebarSectionId[] = [PINNED_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, BOT_CHATS_SECTION_ID, TODAY_SECTION_ID];
 
 export function simpleSidebarSections(ids: SidebarSectionId[]): SidebarSectionId[] {
   return [

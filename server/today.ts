@@ -293,7 +293,7 @@ function needsYou(sources: TodaySources, viewer: TodayViewer, owners: Map<string
       const earlier = card.requestId ? askedIn.get(card.requestId) : undefined;
       if (earlier && earlier !== `question:${row.threadId}`) items.delete(earlier);
       if (card.requestId) askedIn.set(card.requestId, `question:${row.threadId}`);
-      keep(`question:${row.threadId}`, { kind: "question", id: row.id, at: row.at, botId, threadId: row.threadId, ...(approval ? approvalText(card) : { text: questionText(card) }) });
+      keep(`question:${row.threadId}`, { kind: "question", id: row.id, at: row.at, botId, threadId: row.threadId, ...(approval ? approvalText(card) : { text: questionText(card) }), ...(approval && card.requestId ? { requestId: card.requestId } : {}) });
       continue;
     }
     if (!viewer.admin || row.kind !== "activity" || !row.name) continue;

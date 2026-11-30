@@ -65,4 +65,57 @@ describe("GET /api/today", () => {
     expect(requiredScope("GET", "/api/today")).toBe("client");
     expect(requiredScope("POST", "/api/today")).toBe("admin");
   });
+
+  it("carries an approval's requestId on the question item so the Today page can answer inline", async () => {
+    const store = new Store(() => ({ instanceId: "claude", model: "claude-sonnet-5" }));
+    const bot = store.createBot({ name: "Atlas" });
+    store.appendMessage(bot.threadId, { role: "bot", kind: "options", at: NOW - 60_000,
+      card: { title: "Run a command?", subtitle: "rm -rf build", options: ["Allow", "Deny"], requestType: "permission", requestId: "p1", tool: "Bash" } });
+    const route = createTodayRoutes({
+      visibleFor: () => new VisibleSet(store.bots, store.groups, SEES_EVERYTHING),
+      sources: () => ({ bots: store.bots, groups: store.groups, routines: null, engines: [], parked: [] }),
+      now: () => NOW,
+      asks: () => true,
+    });
+    const sent: { status?: number; body?: any } = {};
+    const url = new URL(`/api/today?since=${NOW - 3_600_000}`, "http://127.0.0.1");
+    await route({
+      req: {} as IncomingMessage, res: {} as ServerResponse, url, path: url.pathname, method: "GET",
+      auth: { kind: "loopback", scopes: ["admin", "client"] }, readBody: (async () => ({})) as RouteContext["readBody"],
+      json: ((_res: ServerResponse, status: number, body: unknown) => { sent.status = status; sent.body = body; }) as RouteContext["json"],
+    });
+    expect(sent.status).toBe(200);
+    const question = sent.body.needsYou.find((item: { kind: string }) => item.kind === "question");
+    expect(question).toMatchObject({ threadId: bot.threadId, requestId: "p1", textCode: "chat.notice.approve" });
+  });
+
+  it("POST /api/today/alerts/clear clears the alert buffer, and only accepts POST", async () => {
+    const cleared = { count: 0 };
+    const route = createTodayRoutes({
+      visibleFor: () => new VisibleSet([], [], SEES_EVERYTHING),
+      sources: () => ({ bots: [], groups: [], routines: null, engines: [], parked: [] }),
+      now: () => NOW,
+      alerts: () => [{ kind: "breaker", id: "b-1", at: NOW, level: "constrained", reason: "spend" }],
+      alertsClear: () => { cleared.count++; },
+    });
+    const call = async (method: string) => {
+      const sent: { status?: number; body?: any } = {};
+      const url = new URL("/api/today/alerts/clear", "http://127.0.0.1");
+      const out = await route({
+        req: {} as IncomingMessage, res: {} as ServerResponse, url, path: url.pathname, method,
+        auth: { kind: "loopback", scopes: ["admin", "client"] }, readBody: (async () => ({})) as RouteContext["readBody"],
+        json: ((_res: ServerResponse, status: number, body: unknown) => { sent.status = status; sent.body = body; }) as RouteContext["json"],
+      });
+      return { out, ...sent };
+    };
+    const got = await call("POST");
+    expect(got.status).toBe(200);
+    expect(got.body).toEqual({ ok: true });
+    expect(cleared.count).toBe(1);
+    expect((await call("GET")).status).toBe(405);
+    expect((await call("PUT")).status).toBe(405);
+    const again = await call("POST");
+    expect(again.status).toBe(200);
+    expect(cleared.count).toBe(2);
+  });
 });

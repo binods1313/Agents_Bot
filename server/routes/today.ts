@@ -13,6 +13,8 @@ export interface TodayRouteDeps {
   messages?: (auth: RequestAuth) => NeedsYouItem[];
   /** Guardrail alerts (circuit-breaker escalations), newest first. */
   alerts?: () => TodayAlert[];
+  /** Clear the guardrail alert buffer (the Today page's Reset). */
+  alertsClear?: () => void;
   /** Work due now or soon (active/queued routine runs). */
   dueTasks?: () => TodayDueTask[];
   now?: () => number;
@@ -40,6 +42,11 @@ export function createTodayRoutes(deps: TodayRouteDeps): RouteHandler {
     if (path === "/api/needs-you") {
       if (method !== "GET") return json(res, 405, { error: "method not allowed" });
       return json(res, 200, { items: [...needsYouNow(sources(), viewerFor(auth), deps.now?.() ?? Date.now()), ...(deps.messages?.(auth) ?? [])] });
+    }
+    if (path === "/api/today/alerts/clear") {
+      if (method !== "POST") return json(res, 405, { error: "method not allowed" });
+      deps.alertsClear?.();
+      return json(res, 200, { ok: true });
     }
     if (path !== "/api/today") return PASS;
     if (method !== "GET") return json(res, 405, { error: "method not allowed" });
