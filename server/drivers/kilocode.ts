@@ -1,26 +1,28 @@
 // Kilo Code CLI over ACP; spawns the local `kilo` binary (`kilo acp`) and uses the
 // person's own signed-in kilo account — no API key needed, free models stream cleanly.
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { createAcpDriver, type AcpSupport } from "./acp/core.ts";
 import type { ModelCatalog } from "../contracts.ts";
 
 const NO_MODELS: ModelCatalog = { default: "", options: [] };
 
-// Dead free models that hang on session/prompt — never expose them.
+// Free models confirmed working over `kilo acp` (session/prompt <15s, streams cleanly).
+const WORKING_FREE_MODELS = new Set([
+  "openrouter/nvidia/nemotron-3.5-lightning:free",
+]);
+
+// Free models probed and rejected — never expose them.
 const DEAD_FREE_MODELS = new Set([
   "kilo/reflection/beam-free",
   "beam-free",
   "reflection/beam-free",
-]);
-
-// Models confirmed working over `kilo acp` (stream cleanly, respond in <10s).
-const WORKING_FREE_MODELS = new Set([
-  "openrouter/nvidia/nemotron-3.5-lightning:free",
   "kilo/google/gemini-3-pro-image",
   "kilo/google/gemini-3.6-flash",
   "xai/grok-4.20-0309-non-reasoning",
   "xai/grok-4.6",
   "google/gemini-3.6-flash",
+  "kilo/baidu/ernie-5.5-flash-preview:free",
+  "kilo/nvidia/nemotron-3.5-super-vl:free",
 ]);
 
 async function readLine(stream: NodeJS.ReadableStream, timeoutMs: number): Promise<string | null> {
@@ -43,41 +45,69 @@ async function readLine(stream: NodeJS.ReadableStream, timeoutMs: number): Promi
 
 async function resolveKilocodeModels(): Promise<ModelCatalog> {
   const kiloBin = process.env.KILO_BIN ?? "kilo";
-  const proc = spawn(kiloBin, ["acp"], {
-    stdio: ["pipe", "pipe", "pipe"],
-    env: process.env,
-  });
-
-  const send = (method: string, params: Record<string, unknown>, id: number) => {
-    const msg = JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n";
-    proc.stdin?.write(msg);
-  };
-
-  const drain = async (timeoutMs: number): Promise<string[]> => {
-    const lines: string[] = [];
-    while (true) {
-      const line = await readLine(proc.stdout!, timeoutMs);
-      if (!line) break;
-      lines.push(line);
+  let proc: ChildProcess | null = null;
+  let spawnFailed = false;
+  try {
+    proc = spawn(kiloBin, ["acp"], {
+      stdio: ["pipe", "pipe", "pipe"],
+      env: process.env,
+    });
+    const child = proc;
+    if (child) {
+      child.on("error", () => {
+        spawnFailed = true;
+        child.kill();
+        proc = null;
+      });
     }
-    return lines;
-  };
+  } catch {
+    return { default: "", options: [] };
+  }
+
+  if (!proc || !proc.stdout || !proc.stdin) {
+    return { default: "", options: [] };
+  }
+  const { stdout, stdin } = proc;
 
   let models: string[] = [];
+
+  const send = (method: string, params: Record<string, unknown>, id: number) => {
+    if (spawnFailed) return;
+    const msg = JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n";
+    stdin.write(msg);
+  };
+
+  const waitForResponse = async (id: number, timeoutMs: number): Promise<string | null> => {
+    if (spawnFailed) return null;
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline && !spawnFailed) {
+      const line = await readLine(stdout, Math.max(100, deadline - Date.now()));
+      if (!line) break;
+      try {
+        const msg = JSON.parse(line);
+        if (msg.id === id) return line;
+      } catch {}
+    }
+    return null;
+  };
 
   try {
     // 1. initialize
     send("initialize", { protocolVersion: 1, clientCapabilities: {} }, 1);
-    await drain(3000);
+    await waitForResponse(1, 3000);
 
-    // 2. session/new — returns configOptions with model list
-    send("session/new", { cwd: "", mcpServers: [] }, 2);
-    const lines = await drain(10000);
+    // 2. authenticate (kilo acp requires this before session/new answers)
+    send("authenticate", { methodId: "kilo-login" }, 2);
+    await waitForResponse(2, 3000);
 
-    for (const line of lines) {
+    // 3. session/new — returns configOptions with model list (can take ~20s)
+    send("session/new", { cwd: "", mcpServers: [] }, 3);
+    const line = await waitForResponse(3, 25000);
+
+    if (line) {
       try {
         const msg = JSON.parse(line);
-        if (msg.id === 2 && msg.result) {
+        if (msg.result) {
           for (const co of msg.result.configOptions ?? []) {
             if (co.id === "model") {
               for (const option of co.options ?? []) {
@@ -89,13 +119,12 @@ async function resolveKilocodeModels(): Promise<ModelCatalog> {
               break;
             }
           }
-          break;
         }
       } catch {}
     }
   } catch {}
   finally {
-    proc.kill();
+    proc?.kill();
   }
 
   const options = models.map((id) => ({ id, label: id.split("/").pop() ?? id, provider: "kilocode" }));

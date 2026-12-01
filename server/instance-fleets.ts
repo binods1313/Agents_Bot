@@ -54,6 +54,7 @@ export const DEFAULT_FLEET: InstanceConfigMap = {
   cline: { driver: "clineAgent" },
   pi: { driver: "piAgent" },
   omp: { driver: "ompAgent" },
+  kilocode: { driver: "kilocode" },
 };
 
 const CUSTOM_ONLY = {
@@ -63,6 +64,7 @@ const CUSTOM_ONLY = {
   pi: { driver: "piAgent" },
   omp: { driver: "ompAgent" },
   mistralVibe: { driver: "mistralVibeAgent" },
+  kilocode: { driver: "kilocode" },
 } as const;
 
 /** Added to a saved fleet that holds a product engine (claude, grok or codex), when it lacks them. */
