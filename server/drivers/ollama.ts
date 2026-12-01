@@ -2,7 +2,6 @@
 // details, /api/version answers with a version, and /api/show names a model's capabilities ("tools", "vision") from
 // v0.6.4. A default install takes no key on these routes or on the OpenAI-compatible ones under /v1.
 import type { LocalModel, LocalModelThinking as OllamaThinking, OllamaState, OllamaStatus } from "../../shared/local-model.ts";
-import { isContextName } from "./ollama-context.ts";
 
 export const OLLAMA_PORT = "11434";
 /** Where `ollama serve` listens unless OLLAMA_HOST says otherwise. */
@@ -40,7 +39,7 @@ export function ollamaTags(payload: unknown): OllamaModel[] | null {
     const name = text(entry.name) ?? text(entry.model);
     const details = (entry.details && typeof entry.details === "object" ? entry.details : {}) as { family?: unknown; families?: unknown; parameter_size?: unknown; quantization_level?: unknown };
     const families = [details.family, ...(Array.isArray(details.families) ? details.families : [])].filter((family): family is string => typeof family === "string");
-    if (!name || seen.has(name) || isContextName(name) || families.some((family) => /bert$/i.test(family)) || (!families.length && EMBEDDING.test(name))) continue;
+    if (!name || seen.has(name) || families.some((family) => /bert$/i.test(family)) || (!families.length && EMBEDDING.test(name))) continue;
     seen.add(name);
     const parameters = text(details.parameter_size), quantization = text(details.quantization_level);
     models.push({

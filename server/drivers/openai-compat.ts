@@ -264,7 +264,9 @@ export const OpenAICompatDriver: ProviderDriver<OpenAICompatConfig> = {
         ...(model.thinking ? { variants: model.thinking.choices.map((id) => ({ id, label: titleCaseModelId(id, /[-_ ]+/) })) } : {}),
       }));
       if (config.model && !options.some((model) => model.id === config.model)) options.unshift({ id: config.model, label: config.model, custom: true });
-      catalog = { default: config.model ?? options[0]?.id ?? "", options };
+      // Prefer the 96k context window variant when available so turns use the expanded context.
+      const preferredDefault = config.model ?? options.find((o) => o.id === "qwen2.5-coder:3b-omb-96k")?.id ?? options[0]?.id ?? "";
+      catalog = { default: preferredDefault, options };
       return true;
     };
 
