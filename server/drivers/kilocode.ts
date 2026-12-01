@@ -16,7 +16,7 @@ const support: AcpSupport = {
   spawnArgs: () => ["acp"],
   selectModel: { configId: "model", agentDefault: "kilo/default", allowLegacy: true },
   modelVariants: true,
-  pickAuthMethod: () => null,
+  pickAuthMethod: (authMethods) => authMethods.find((m) => m.id === "kilo-login")?.id ?? null,
   authFailure: "continue",
   isAuthenticated: () => true,
   resolveModels: async () => NO_MODELS,
